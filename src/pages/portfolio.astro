@@ -212,9 +212,9 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
   .cutout .frame { overflow: visible; background: none; }
   .cutout .frame img { object-fit: contain; }
   .slide:has(.phone) .cutout .frame {
-    inset: 0.9cqw;
+    inset: 0.28cqw;
     overflow: hidden;
-    border-radius: 1.8cqw;
+    border-radius: 2.52cqw;
   }
   .slide:has(.phone) .cutout .frame img {
     object-fit: contain;
@@ -379,32 +379,19 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
     position: absolute;
     z-index: 2;
     pointer-events: none;
-    border: 0.2cqw solid var(--red);
-    border-radius: 2.6cqw;
-    box-shadow: inset 0 0 0 0.7cqw var(--paper);
+    border: 0.28cqw solid var(--red);
+    border-radius: 2.8cqw;
   }
   .phone::before {
     content: '';
     position: absolute;
-    top: 0.75cqw;
+    top: 1.1cqw;
     left: 50%;
     transform: translateX(-50%);
-    width: 42%;
-    height: 1.6cqw;
-    background: var(--paper);
-    border-radius: 0 0 0.9cqw 0.9cqw;
-  }
-  .phone::after {
-    content: '';
-    position: absolute;
-    top: 1.25cqw;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 14%;
-    height: 0.35cqw;
+    width: 26%;
+    height: 1.35cqw;
     background: var(--red);
     border-radius: 999px;
-    opacity: 0.75;
   }
 
   /* phones: the slides reflow into a simple two-column layout in reading order */
