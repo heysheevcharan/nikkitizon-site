@@ -18,7 +18,6 @@
   --grid: rgba(201, 40, 31, 0.07);
   --shadow-paper: 0 1px 1px rgba(122, 22, 16, 0.08), 0 10px 24px -8px rgba(122, 22, 16, 0.22);
   --shadow-lift: 0 2px 2px rgba(122, 22, 16, 0.10), 0 22px 40px -12px rgba(122, 22, 16, 0.30);
-  --sidebar-w: 300px;
   --frame: 10px;
 
   /* older names still used by prose/blog styles */
@@ -589,7 +588,6 @@ body::before {
 }
 
 .shell-main {
-  margin-left: var(--sidebar-w);
   min-height: 100vh;
   overflow-x: clip; /* tilted scraps never cause sideways scroll */
 }
@@ -611,7 +609,7 @@ body::before {
 
 .section {
   padding-top: 160px;
-  scroll-margin-top: 24px;
+  scroll-margin-top: 96px;
 }
 
 .section-head {
@@ -799,7 +797,6 @@ body::before {
    ============================================= */
 @media (max-width: 900px) {
   :root { --frame: 6px; }
-  .shell-main { margin-left: 0; }
   .page { padding: 48px 22px 96px; }
   .section { padding-top: 112px; scroll-margin-top: 72px; }
   .section-head { margin-bottom: 36px; flex-direction: column; align-items: flex-start; gap: 8px; }

@@ -1,7 +1,7 @@
 ---
 /**
- * Fixed left sidebar on desktop; a top bar + full-screen menu on phones.
- * Name, links and the short bio come from src/content/home/home.mdx (/admin → Home).
+ * Sticky top navigation bar on desktop; compact bar + full-screen menu on phones.
+ * Name, links and socials come from src/content/home/home.mdx (/admin → Home).
  */
 import { getCollection } from 'astro:content';
 import Media from './Media.astro';
@@ -37,13 +37,13 @@ const socials = [
 const cta = email ? `mailto:${email}` : a('#contact');
 ---
 
-<aside class="sidebar" aria-label="site">
+<header class="navbar" aria-label="site">
   <a href="/" class="brand">
     <span class="brand-avatar"><Media id="avatar" ratio="1 / 1" treatment="plain" width={36} reveal={false} /></span>
     <span class="brand-name">{name.replace(/\b\w/g, (c) => c.toUpperCase())}</span>
   </a>
 
-  <nav class="side-nav">
+  <nav class="top-nav">
     {nav.map((n) => (
       <a href={n.href} data-spy={n.hash ?? (n.href.includes('#') ? n.href.slice(n.href.indexOf('#')) : undefined)} aria-current={active(n.key, n.href) ? 'page' : undefined}>
         {n.label}
@@ -51,9 +51,8 @@ const cta = email ? `mailto:${email}` : a('#contact');
     ))}
   </nav>
 
-  <div class="side-foot">
-    {home?.tagline && <p class="side-bio">{home.tagline}</p>}
-    <div class="side-socials">
+  <div class="nav-actions">
+    <div class="nav-socials">
       {socials.map((s) => (
         <a href={s.href} class="icon-circle" aria-label={s.label} target={s.icon === 'mail' ? undefined : '_blank'} rel="noopener noreferrer">
           {s.icon === 'mail' ? (
@@ -64,9 +63,9 @@ const cta = email ? `mailto:${email}` : a('#contact');
         </a>
       ))}
     </div>
-    <a href={cta} class="btn side-cta">Let's work together</a>
+    <a href={cta} class="btn nav-cta">Let's work together</a>
   </div>
-</aside>
+</header>
 
 <header class="topbar">
   <a href="/" class="brand">
@@ -98,19 +97,18 @@ const cta = email ? `mailto:${email}` : a('#contact');
 </dialog>
 
 <style>
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: var(--sidebar-w);
-    padding: calc(var(--frame) + 38px) 40px calc(var(--frame) + 32px) calc(var(--frame) + 38px);
-    border-right: 1px solid var(--line);
-    background: var(--paper);
+  .navbar {
+    position: sticky;
+    top: var(--frame);
+    margin-top: var(--frame);
+    z-index: 60;
     display: flex;
-    flex-direction: column;
-    z-index: 50;
-    overflow-y: auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px calc(var(--frame) + 28px);
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
   }
   .brand {
     display: flex;
@@ -118,6 +116,7 @@ const cta = email ? `mailto:${email}` : a('#contact');
     gap: 12px;
     text-decoration: none;
     color: var(--red);
+    flex-shrink: 0;
   }
   .brand-avatar { display: block; width: 36px; border-radius: 8px; overflow: hidden; flex: none; }
   .brand-avatar :global(.scrap-inner) { box-shadow: none; }
@@ -125,42 +124,46 @@ const cta = email ? `mailto:${email}` : a('#contact');
   .brand-avatar :global(.placeholder svg) { width: 16px; height: 16px; }
   .brand-avatar :global(.placeholder-kind),
   .brand-avatar :global(.placeholder-id) { display: none; }
-  .brand-name { font: 600 19px/1 var(--font-sans); letter-spacing: -0.02em; }
+  .brand-name { font: 600 19px/1 var(--font-sans); letter-spacing: -0.02em; white-space: nowrap; }
 
-  .side-nav {
+  .top-nav {
     display: flex;
-    flex-direction: column;
-    gap: 22px;
-    margin-top: 88px;
+    align-items: center;
+    gap: clamp(14px, 1.8vw, 28px);
   }
-  .side-nav a {
+  .top-nav a {
     position: relative;
-    font-size: 18px;
+    font-size: 16px;
     color: var(--red);
     text-decoration: none;
-    width: fit-content;
-    transition: translate 0.2s;
+    white-space: nowrap;
+    transition: opacity 0.2s;
   }
-  .side-nav a:hover { translate: 4px 0; }
-  .side-nav a[aria-current='page']::before,
-  .side-nav a.is-active::before {
+  .top-nav a:hover { opacity: 0.7; }
+  .top-nav a[aria-current='page']::before,
+  .top-nav a.is-active::before {
     content: '';
     position: absolute;
-    left: -16px;
-    top: 50%;
-    width: 6px;
-    height: 6px;
-    margin-top: -3px;
+    left: 50%;
+    bottom: -9px;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
     border-radius: 50%;
     background: var(--red);
   }
 
-  .side-foot { margin-top: auto; padding-top: 48px; }
-  .side-bio { font-size: 16px; line-height: 1.55; color: var(--red); margin-bottom: 20px; }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .nav-socials { display: flex; gap: 8px; }
   .side-socials { display: flex; gap: 10px; margin-bottom: 20px; }
   .icon-circle {
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
     border: 1px solid var(--red);
     border-radius: 999px;
     display: grid;
@@ -169,14 +172,19 @@ const cta = email ? `mailto:${email}` : a('#contact');
     transition: background 0.2s, color 0.2s;
   }
   .icon-circle:hover { background: var(--red); color: var(--paper); }
-  .icon-circle svg { width: 19px; height: 19px; }
+  .icon-circle svg { width: 18px; height: 18px; }
+  .nav-cta { white-space: nowrap; padding: 10px 18px; font-size: 14px; }
   .side-cta { width: 100%; }
 
   .topbar { display: none; }
   .menu { display: none; }
 
+  @media (max-width: 1080px) {
+    .nav-socials { display: none; }
+  }
+
   @media (max-width: 900px) {
-    .sidebar { display: none; }
+    .navbar { display: none; }
     .topbar {
       position: sticky;
       top: 0;
@@ -228,8 +236,8 @@ const cta = email ? `mailto:${email}` : a('#contact');
   document.querySelector('[data-menu-open]')?.addEventListener('click', () => dlg?.showModal());
   dlg?.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => dlg.close()));
 
-  // scroll-spy: highlight the sidebar link of the section in view (home only)
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.side-nav a[data-spy]')];
+  // scroll-spy: highlight the nav link of the section in view (home only)
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.top-nav a[data-spy]')];
   const targets = links
     .map((l) => [l, document.querySelector(l.dataset.spy!)] as const)
     .filter(([, t]) => t);
