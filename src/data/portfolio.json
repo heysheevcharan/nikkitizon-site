@@ -2080,10 +2080,10 @@
     {
      "type": "phone",
      "box": {
-      "x": 14.0,
-      "y": 14.3,
-      "w": 25.4,
-      "h": 94.1
+      "x": 15.0,
+      "y": 14.0,
+      "w": 23.5,
+      "h": 82.0
      }
     },
     {
@@ -2104,10 +2104,10 @@
      "type": "image",
      "src": "https://res.cloudinary.com/jk5c7qj3/image/upload/nikkitizon-site/portfolio/s-offer-cutout.png",
      "box": {
-      "x": 14.02,
-      "y": 14.26,
-      "w": 25.36,
-      "h": 94.09
+      "x": 15.0,
+      "y": 14.0,
+      "w": 23.5,
+      "h": 82.0
      },
      "alt": "Nikki holding a laptop",
      "cutout": true
