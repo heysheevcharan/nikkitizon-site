@@ -211,6 +211,16 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
   }
   .cutout .frame { overflow: visible; background: none; }
   .cutout .frame img { object-fit: contain; }
+  .slide:has(.phone) .cutout .frame {
+    inset: 0.2cqw;
+    overflow: hidden;
+    border-radius: 2.2cqw;
+  }
+  .slide:has(.phone) .cutout .frame img {
+    object-position: center bottom;
+    transform: scale(1.06);
+    transform-origin: center bottom;
+  }
   .v-overlay {
     position: absolute;
     inset: 0;
