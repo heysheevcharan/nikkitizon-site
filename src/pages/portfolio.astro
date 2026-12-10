@@ -91,17 +91,39 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
                 >
                   <div class="frame">
                     {it.type === 'video' ? (
-                      <video
-                        data-src={vidSrc(it)}
-                        poster={poster(it)}
-                        controls
-                        muted
-                        loop
-                        playsinline
-                        preload="none"
-                        style={it.crop ? pct(it.crop) : undefined}
-                        class:list={{ crop: it.crop }}
-                      />
+                      <>
+                        <video
+                          data-src={vidSrc(it)}
+                          poster={poster(it)}
+                          muted
+                          loop
+                          playsinline
+                          preload="none"
+                          controlslist="nodownload"
+                          disablepictureinpicture
+                          style={it.crop ? pct(it.crop) : undefined}
+                          class:list={{ crop: it.crop }}
+                        />
+                        <div class="vbar" role="group" aria-label="Video controls">
+                          <button type="button" class="v-btn v-play" aria-label="Pause video">
+                            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20" /></svg>
+                          </button>
+                          <input type="range" class="v-scrub" min="0" max="100" step="0.1" value="0" aria-label="Seek video" />
+                          <button type="button" class="v-btn v-mute" aria-label="Unmute video" aria-pressed="false">
+                            <svg class="i-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                              <line x1="22" y1="9" x2="16" y2="15" />
+                              <line x1="16" y1="9" x2="22" y2="15" />
+                            </svg>
+                            <svg class="i-unmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M11 5L6 9H2v6h4l5 4V5z" />
+                              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                              <path d="M19 5a10 10 0 0 1 0 14" />
+                            </svg>
+                          </button>
+                        </div>
+                      </>
                     ) : (
                       <img
                         src={imgSrc(it)}
@@ -189,6 +211,47 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
   }
   .cutout .frame { overflow: visible; background: none; }
   .cutout .frame img { object-fit: contain; }
+  .vbar {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 251, 240, 0.9);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(4px);
+  }
+  .v-btn {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--red);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .v-btn svg { width: 15px; height: 15px; }
+  .v-play .i-play { display: none; }
+  .v-play.is-paused .i-pause { display: none; }
+  .v-play.is-paused .i-play { display: block; }
+  .v-mute .i-unmuted { display: none; }
+  .v-mute.is-unmuted .i-muted { display: none; }
+  .v-mute.is-unmuted .i-unmuted { display: block; }
+  .v-scrub {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    accent-color: var(--red);
+    cursor: pointer;
+  }
   .m figcaption { position: absolute; margin: 0; }
 
   /* text: Canva's positions and sizes, the site's fonts and red */
@@ -283,3 +346,69 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
     .slide .t .para { height: 0.7em; }
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.frame').forEach((frame) => {
+    const video = frame.querySelector<HTMLVideoElement>('video');
+    const bar = frame.querySelector<HTMLElement>('.vbar');
+    if (!video || !bar) return;
+
+    const playBtn = bar.querySelector<HTMLButtonElement>('.v-play')!;
+    const scrub = bar.querySelector<HTMLInputElement>('.v-scrub')!;
+    const muteBtn = bar.querySelector<HTMLButtonElement>('.v-mute')!;
+    let dragging = false;
+
+    video.addEventListener('contextmenu', (e) => e.preventDefault());
+    bar.addEventListener('click', (e) => e.stopPropagation());
+
+    const syncPlay = () => {
+      playBtn.classList.toggle('is-paused', video.paused);
+      playBtn.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+    };
+    video.addEventListener('play', syncPlay);
+    video.addEventListener('pause', syncPlay);
+    syncPlay();
+
+    video.addEventListener('timeupdate', () => {
+      if (!dragging && video.duration) {
+        scrub.value = String((video.currentTime / video.duration) * 100);
+      }
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (!video.src && video.dataset.src) video.src = video.dataset.src;
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    });
+
+    scrub.addEventListener('pointerdown', () => (dragging = true));
+    scrub.addEventListener('pointerup', () => (dragging = false));
+    scrub.addEventListener('input', () => {
+      if (!video.src && video.dataset.src) video.src = video.dataset.src;
+      if (video.duration) {
+        video.currentTime = (Number(scrub.value) / 100) * video.duration;
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      const nextMuted = !video.muted;
+      if (!nextMuted) {
+        document.querySelectorAll<HTMLVideoElement>('.deck video').forEach((other) => {
+          if (other !== video && !other.muted) {
+            other.muted = true;
+            const otherMute = other.parentElement?.querySelector<HTMLButtonElement>('.v-mute');
+            otherMute?.classList.remove('is-unmuted');
+            otherMute?.setAttribute('aria-pressed', 'false');
+            otherMute?.setAttribute('aria-label', 'Unmute video');
+          }
+        });
+      }
+      video.muted = nextMuted;
+      if (!video.src && video.dataset.src) video.src = video.dataset.src;
+      if (!nextMuted && video.paused) video.play().catch(() => {});
+      muteBtn.classList.toggle('is-unmuted', !nextMuted);
+      muteBtn.setAttribute('aria-pressed', String(!nextMuted));
+      muteBtn.setAttribute('aria-label', nextMuted ? 'Unmute video' : 'Mute video');
+    });
+  });
+</script>
