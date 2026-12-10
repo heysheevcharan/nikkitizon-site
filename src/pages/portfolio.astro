@@ -91,30 +91,17 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
                 >
                   <div class="frame">
                     {it.type === 'video' ? (
-                      <>
-                        <video
-                          data-src={vidSrc(it)}
-                          poster={poster(it)}
-                          muted
-                          loop
-                          playsinline
-                          preload="none"
-                          style={it.crop ? pct(it.crop) : undefined}
-                          class:list={{ crop: it.crop }}
-                        />
-                        <button type="button" class="sound-btn" aria-label="Unmute video" aria-pressed="false">
-                          <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                            <line x1="23" y1="9" x2="17" y2="15" />
-                            <line x1="17" y1="9" x2="23" y2="15" />
-                          </svg>
-                          <svg class="icon-unmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                          </svg>
-                        </button>
-                      </>
+                      <video
+                        data-src={vidSrc(it)}
+                        poster={poster(it)}
+                        controls
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        style={it.crop ? pct(it.crop) : undefined}
+                        class:list={{ crop: it.crop }}
+                      />
                     ) : (
                       <img
                         src={imgSrc(it)}
@@ -202,32 +189,6 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
   }
   .cutout .frame { overflow: visible; background: none; }
   .cutout .frame img { object-fit: contain; }
-  .sound-btn {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    z-index: 2;
-    width: 32px;
-    height: 32px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: rgba(255, 251, 240, 0.9);
-    color: var(--red);
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
-  }
-  .sound-btn:hover,
-  .sound-btn.is-unmuted {
-    background: var(--red);
-    color: var(--paper);
-    border-color: var(--red);
-  }
-  .sound-btn svg { width: 16px; height: 16px; }
-  .sound-btn .icon-unmuted { display: none; }
-  .sound-btn.is-unmuted .icon-muted { display: none; }
-  .sound-btn.is-unmuted .icon-unmuted { display: block; }
   .m figcaption { position: absolute; margin: 0; }
 
   /* text: Canva's positions and sizes, the site's fonts and red */
@@ -322,35 +283,3 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
     .slide .t .para { height: 0.7em; }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLButtonElement>('.sound-btn').forEach((btn) => {
-    const video = btn.previousElementSibling as HTMLVideoElement | null;
-    if (!video) return;
-
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const nextMuted = !video.muted;
-
-      if (!nextMuted) {
-        document.querySelectorAll<HTMLVideoElement>('.deck video').forEach((other) => {
-          if (other !== video && !other.muted) {
-            other.muted = true;
-            const otherBtn = other.nextElementSibling as HTMLButtonElement | null;
-            otherBtn?.classList.remove('is-unmuted');
-            otherBtn?.setAttribute('aria-pressed', 'false');
-            otherBtn?.setAttribute('aria-label', 'Unmute video');
-          }
-        });
-      }
-
-      video.muted = nextMuted;
-      if (!video.src && video.dataset.src) video.src = video.dataset.src;
-      if (!nextMuted && video.paused) video.play().catch(() => {});
-
-      btn.classList.toggle('is-unmuted', !nextMuted);
-      btn.setAttribute('aria-pressed', String(!nextMuted));
-      btn.setAttribute('aria-label', nextMuted ? 'Unmute video' : 'Mute video');
-    });
-  });
-</script>

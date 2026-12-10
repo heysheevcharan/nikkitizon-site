@@ -66,7 +66,7 @@ const { title, description, image, type, pubDate, bleed = false, plain = false }
       );
       vids.forEach((v) => {
         vio.observe(v);
-        v.addEventListener('click', () => (v.paused ? v.play() : v.pause()));
+        if (!v.controls) v.addEventListener('click', () => (v.paused ? v.play() : v.pause()));
       });
 
       // gentle reveal as things scroll in
