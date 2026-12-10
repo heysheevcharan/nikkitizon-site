@@ -212,13 +212,14 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
   .cutout .frame { overflow: visible; background: none; }
   .cutout .frame img { object-fit: contain; }
   .slide:has(.phone) .cutout .frame {
-    inset: 0.2cqw;
+    inset: 0.9cqw;
     overflow: hidden;
-    border-radius: 2.2cqw;
+    border-radius: 1.8cqw;
   }
   .slide:has(.phone) .cutout .frame img {
+    object-fit: contain;
     object-position: center bottom;
-    transform: scale(1.06);
+    transform: translate(-1.5%, 5%) scale(1.42);
     transform-origin: center bottom;
   }
   .v-overlay {
@@ -376,8 +377,34 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
   .pin { position: absolute; color: var(--red); }
   .phone {
     position: absolute;
+    z-index: 2;
+    pointer-events: none;
     border: 0.2cqw solid var(--red);
-    border-radius: 2.4cqw;
+    border-radius: 2.6cqw;
+    box-shadow: inset 0 0 0 0.7cqw var(--paper);
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0.75cqw;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42%;
+    height: 1.6cqw;
+    background: var(--paper);
+    border-radius: 0 0 0.9cqw 0.9cqw;
+  }
+  .phone::after {
+    content: '';
+    position: absolute;
+    top: 1.25cqw;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14%;
+    height: 0.35cqw;
+    background: var(--red);
+    border-radius: 999px;
+    opacity: 0.75;
   }
 
   /* phones: the slides reflow into a simple two-column layout in reading order */
