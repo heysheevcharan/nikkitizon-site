@@ -219,8 +219,13 @@ const firstOf = (id: string) => slides.findIndex((s) => s.id === id);
   .slide:has(.phone) .cutout .frame img {
     object-fit: contain;
     object-position: center bottom;
-    transform: translate(-2%, 4%) scale(1.56);
+    transform: translate(-1.5%, 3%) scale(1.46);
     transform-origin: center bottom;
+    filter:
+      drop-shadow(2px 0 0 #fff)
+      drop-shadow(-2px 0 0 #fff)
+      drop-shadow(0 2px 0 #fff)
+      drop-shadow(0 -2px 0 #fff);
   }
   .v-overlay {
     position: absolute;
