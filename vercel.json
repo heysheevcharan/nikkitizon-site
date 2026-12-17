@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/selfstudio", "destination": "/selfstudio/", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/ugc-portfolio", "destination": "https://nikkindaeyo.my.canva.site/ugc-portfolio" },
     { "source": "/ugc-portfolio/:path*", "destination": "https://nikkindaeyo.my.canva.site/ugc-portfolio/:path*" }

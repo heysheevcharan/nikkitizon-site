@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self Studio — Vintage Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Shared Holiday Frame (visible across all steps) -->
+  <div class="holiday-frame" aria-hidden="true">
+    <!-- Top string lights -->
+    <svg class="edge-lights top-lights" viewBox="0 0 1200 72" preserveAspectRatio="none">
+      <path d="M0,10 Q150,48 300,14 T600,18 T900,14 T1200,10" fill="none" stroke="#4b3228" stroke-width="2.2" />
+      <g class="fairy-bulbs">
+        <g class="bulb-group b-red" transform="translate(90, 27)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+        <g class="bulb-group b-gold" transform="translate(200, 28)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+        <g class="bulb-group b-green" transform="translate(310, 14)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#2d5a3b" /></g>
+        <g class="bulb-group b-red" transform="translate(420, 22)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+        <g class="bulb-group b-gold" transform="translate(530, 24)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+        <g class="bulb-group b-green" transform="translate(650, 17)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#2d5a3b" /></g>
+        <g class="bulb-group b-red" transform="translate(770, 21)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+        <g class="bulb-group b-gold" transform="translate(890, 14)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+        <g class="bulb-group b-green" transform="translate(1005, 22)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#2d5a3b" /></g>
+        <g class="bulb-group b-red" transform="translate(1110, 18)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+      </g>
+    </svg>
+
+    <!-- Bottom string lights -->
+    <svg class="edge-lights bottom-lights" viewBox="0 0 1200 72" preserveAspectRatio="none">
+      <path d="M0,62 Q150,24 300,58 T600,54 T900,58 T1200,62" fill="none" stroke="#4b3228" stroke-width="2.2" />
+      <g class="fairy-bulbs">
+        <g class="bulb-group b-gold" transform="translate(90, 45) rotate(180)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+        <g class="bulb-group b-green" transform="translate(200, 44) rotate(180)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#2d5a3b" /></g>
+        <g class="bulb-group b-red" transform="translate(310, 58) rotate(180)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+        <g class="bulb-group b-gold" transform="translate(420, 50) rotate(180)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+        <g class="bulb-group b-red" transform="translate(780, 50) rotate(180)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+        <g class="bulb-group b-green" transform="translate(890, 58) rotate(180)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#2d5a3b" /></g>
+        <g class="bulb-group b-gold" transform="translate(1005, 50) rotate(180)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+        <g class="bulb-group b-red" transform="translate(1110, 54) rotate(180)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+      </g>
+    </svg>
+
+    <!-- Left & Right string lights -->
+    <svg class="edge-lights left-lights" viewBox="0 0 72 800" preserveAspectRatio="none">
+      <path d="M10,60 Q44,180 14,310 T18,540 T10,740" fill="none" stroke="#4b3228" stroke-width="2.2" />
+      <g class="fairy-bulbs">
+        <g class="bulb-group b-red" transform="translate(27, 165) rotate(-90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+        <g class="bulb-group b-gold" transform="translate(16, 290) rotate(-90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+        <g class="bulb-group b-green" transform="translate(14, 425) rotate(-90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#2d5a3b" /></g>
+        <g class="bulb-group b-red" transform="translate(18, 560) rotate(-90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+        <g class="bulb-group b-gold" transform="translate(14, 675) rotate(-90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+      </g>
+    </svg>
+
+    <svg class="edge-lights right-lights" viewBox="0 0 72 800" preserveAspectRatio="none">
+      <path d="M62,60 Q28,180 58,310 T54,540 T62,740" fill="none" stroke="#4b3228" stroke-width="2.2" />
+      <g class="fairy-bulbs">
+        <g class="bulb-group b-green" transform="translate(45, 165) rotate(90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#2d5a3b" /></g>
+        <g class="bulb-group b-red" transform="translate(56, 290) rotate(90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+        <g class="bulb-group b-gold" transform="translate(58, 425) rotate(90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#dfa038" /></g>
+        <g class="bulb-group b-green" transform="translate(54, 560) rotate(90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#2d5a3b" /></g>
+        <g class="bulb-group b-red" transform="translate(58, 675) rotate(90)"><rect x="-3" y="-4" width="6" height="5" rx="1" fill="#3a2820" /><path d="M0,1 C5,1 7,6 7,10 C7,14 4,18 0,18 C-4,18 -7,14 -7,10 C-7,6 -5,1 0,1 Z" fill="#a82029" /></g>
+      </g>
+    </svg>
+
+    <!-- 4 Corner Mistletoes -->
+    <svg class="mistletoe mistletoe-tl" viewBox="0 0 80 80" width="62" height="62">
+      <path d="M12,14 Q28,28 36,44 M18,10 Q40,18 52,32" fill="none" stroke="#2f5238" stroke-width="2.5" stroke-linecap="round" />
+      <ellipse cx="26" cy="36" rx="9" ry="4.5" transform="rotate(-35 26 36)" fill="#3b6345" />
+      <ellipse cx="42" cy="26" rx="9" ry="4.5" transform="rotate(20 42 26)" fill="#3b6345" />
+      <circle cx="20" cy="20" r="3.8" fill="#9a2028" />
+      <circle cx="27" cy="18" r="3.2" fill="#b42832" />
+    </svg>
+    <svg class="mistletoe mistletoe-tr" viewBox="0 0 80 80" width="62" height="62">
+      <path d="M68,14 Q52,28 44,44 M62,10 Q40,18 28,32" fill="none" stroke="#2f5238" stroke-width="2.5" stroke-linecap="round" />
+      <ellipse cx="54" cy="36" rx="9" ry="4.5" transform="rotate(35 54 36)" fill="#3b6345" />
+      <ellipse cx="38" cy="26" rx="9" ry="4.5" transform="rotate(-20 38 26)" fill="#3b6345" />
+      <circle cx="60" cy="20" r="3.8" fill="#9a2028" />
+      <circle cx="53" cy="18" r="3.2" fill="#b42832" />
+    </svg>
+    <svg class="mistletoe mistletoe-bl" viewBox="0 0 80 80" width="62" height="62">
+      <path d="M12,66 Q28,52 36,36 M18,70 Q40,62 52,48" fill="none" stroke="#2f5238" stroke-width="2.5" stroke-linecap="round" />
+      <ellipse cx="26" cy="44" rx="9" ry="4.5" transform="rotate(35 26 44)" fill="#3b6345" />
+      <ellipse cx="42" cy="54" rx="9" ry="4.5" transform="rotate(-20 42 54)" fill="#3b6345" />
+      <circle cx="20" cy="60" r="3.8" fill="#9a2028" />
+      <circle cx="27" cy="62" r="3.2" fill="#b42832" />
+    </svg>
+    <svg class="mistletoe mistletoe-br" viewBox="0 0 80 80" width="62" height="62">
+      <path d="M68,66 Q52,52 44,36 M62,70 Q40,62 28,48" fill="none" stroke="#2f5238" stroke-width="2.5" stroke-linecap="round" />
+      <ellipse cx="54" cy="44" rx="9" ry="4.5" transform="rotate(-35 54 44)" fill="#3b6345" />
+      <ellipse cx="38" cy="54" rx="9" ry="4.5" transform="rotate(20 38 54)" fill="#3b6345" />
+      <circle cx="60" cy="60" r="3.8" fill="#9a2028" />
+      <circle cx="53" cy="62" r="3.2" fill="#b42832" />
+    </svg>
+  </div>
+
+  <!-- =====================================================================
+       STEP 1: Centered Vintage Booth Landing Page
+       ===================================================================== -->
+  <section id="landingView" class="landing-view">
+    <div class="landing-center-wrap">
+      <header class="landing-header">
+        <h1 class="landing-heading">Self Studio</h1>
+        <p class="landing-subheading">
+          your little vintage photobooth<svg class="ink-heart" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path
+              d="M12 20.5s-7.2-4.6-9.1-9.1C1.7 8.4 3.4 5 6.8 4.6c2-.2 3.8.8 5.2 2.5 1.4-1.7 3.2-2.7 5.2-2.5 3.4.4 5.1 3.8 3.9 6.8-1.9 4.5-9.1 9.1-9.1 9.1z"
+              fill="none"
+              stroke="#8f1c24"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            /></svg>
+        </p>
+      </header>
+
+      <div class="booth-stage-interactive">
+        <img
+          src="assets/booth-main.jpg"
+          alt="Vintage wooden photobooth with lit marquee, custom portrait strip display, red curtain, and checkered floor"
+          class="booth-illustration"
+        />
+        <button id="enterBoothBtn" class="doorway-start-btn" type="button">
+          START
+        </button>
+      </div>
+
+      <footer class="landing-credit">
+        Made by:
+        <a
+          href="https://www.instagram.com/createdby_nikkii/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >createdby_nikkii</a>
+      </footer>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       STEP 2: Minimalist Camera Capture Page
+       ===================================================================== -->
+  <section id="captureView" class="capture-view hidden">
+    <div class="capture-shell">
+      <header class="capture-header">
+        <button id="backToBoothBtn" class="vintage-pill-btn" type="button">
+          ← Exit Booth
+        </button>
+        <h2 class="capture-heading">Self Studio</h2>
+        <button id="soundToggleBtn" class="vintage-pill-btn" type="button" aria-pressed="true">
+          <span id="soundIcon">🔊</span>
+          <span class="btn-label">Sound On</span>
+        </button>
+      </header>
+
+      <div class="capture-stage">
+        <!-- Small instructions note on the left side -->
+        <aside class="capture-note-card" aria-label="Capture instructions">
+          <p class="capture-note-text">
+            Take 3 photos! You can retake them one by one or retake the whole thing. Happy capturing!
+          </p>
+        </aside>
+
+        <div class="camera-main-col">
+          <div class="camera-frame" id="cameraFrame">
+            <video id="video" autoplay playsinline muted></video>
+
+            <div class="camera-overlay-state" id="cameraStatus">
+              <div class="status-box">
+                <p id="cameraStatusText">Your camera is off until you're ready.</p>
+                <button id="retryCameraBtn" class="btn btn-primary" type="button">
+                  Turn On Camera
+                </button>
+              </div>
+            </div>
+
+            <div class="countdown-overlay hidden" id="countdownOverlay">
+              <span class="shot-pill" id="shotCounterPill">Photo 1 of 4</span>
+              <div class="countdown-number" id="countdownNumber">3</div>
+            </div>
+
+            <div class="flash-overlay" id="flashOverlay"></div>
+          </div>
+
+          <div class="capture-controls-bar">
+            <div class="pill-row pill-row-3" id="filterGroup" role="group" aria-label="Photo filter">
+              <button type="button" class="pill-btn active" data-filter="color">Soft Kodak</button>
+              <button type="button" class="pill-btn" data-filter="bw-silver">Silver Gelatin</button>
+              <button type="button" class="pill-btn" data-filter="bw-antique">Warm Antique</button>
+            </div>
+
+            <div class="capture-action-row">
+              <button id="startBtn" class="btn btn-primary" type="button" disabled>
+                <span class="shutter-dot"></span>
+                Take 3 Photos
+              </button>
+              <button id="retakeBtn" class="btn btn-secondary hidden" type="button">
+                Retake All
+              </button>
+              <button id="toStripBtn" class="btn btn-next hidden" type="button">
+                Next: Customize Strip →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slim vertical 3-pose progress beside the big camera view -->
+        <div class="capture-progress" id="captureProgress">
+          <div class="thumb-slot" data-slot="0"><span>Pose 1</span></div>
+          <div class="thumb-slot" data-slot="1"><span>Pose 2</span></div>
+          <div class="thumb-slot" data-slot="2"><span>Pose 3</span></div>
+        </div>
+      </div>
+      <footer class="landing-credit">
+        Made by:
+        <a
+          href="https://www.instagram.com/createdby_nikkii/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >createdby_nikkii</a>
+      </footer>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       STEP 3: Strip & Template Customization Page
+       ===================================================================== -->
+  <section id="stripView" class="app-shell hidden">
+    <div class="strip-page-wrap">
+      <header class="strip-top-bar">
+        <button id="backToCaptureBtn" class="vintage-pill-btn" type="button">
+          ← Retake Photos
+        </button>
+        <span class="studio-title">Self Studio</span>
+        <span class="dimensions-tag">380 × 1520 PX</span>
+      </header>
+
+      <div class="customize-banner">
+        <h2 class="customize-heading">Customize Your Strip!</h2>
+      </div>
+
+      <main class="editorial-strip-grid">
+        <section class="editorial-controls-col">
+          <div class="section-block">
+            <label class="section-title">Choose your filter</label>
+            <div class="filter-row" id="stripFilterGroup" role="group" aria-label="Strip filter">
+              <button type="button" class="choice-btn active" data-filter="color">Soft Kodak</button>
+              <button type="button" class="choice-btn" data-filter="bw-silver">Silver Gelatin</button>
+              <button type="button" class="choice-btn" data-filter="bw-antique">Warm Antique</button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <label class="section-title">Next, choose your strip!</label>
+            <div class="strip-list" id="templateGroup" role="group" aria-label="Strip template">
+              <button type="button" class="strip-option active" data-template="christmas-polka">
+                <span class="swatch swatch-polka"></span>
+                <span>Tis The Damn Season</span>
+              </button>
+              <button type="button" class="strip-option" data-template="burgundy-stars">
+                <span class="swatch swatch-stars"></span>
+                <span>A Million Little Shining Stars Had Just Aligned</span>
+              </button>
+              <button type="button" class="strip-option" data-template="plain-black">
+                <span class="swatch swatch-black"></span>
+                <span>That Classic Thing That You Like</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <label class="section-title" for="footerInput">
+              Custom Footer <span class="caption-limit-note">(max 25 chars)</span>
+            </label>
+            <input
+              id="footerInput"
+              type="text"
+              class="caption-input"
+              maxlength="25"
+              placeholder="e.g. Stories Christmas 2026"
+            />
+          </div>
+
+          <div class="section-block">
+            <div class="section-title">Save Your Memories</div>
+            <div class="export-grid">
+              <button id="downloadBtn" class="export-btn primary" type="button" disabled>
+                Download Strip (PNG)
+              </button>
+              <div class="export-row">
+                <button id="downloadPhotosBtn" class="export-btn" type="button" disabled>
+                  Download 3 Photos
+                </button>
+                <button id="downloadVideoBtn" class="export-btn" type="button" disabled>
+                  Download Video
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Realistic Crimson Wall + Brushed-Steel Delivery Chute -->
+        <aside class="realistic-booth-wall">
+          <div class="metal-plaque">
+            PHOTOS<br />DELIVERED HERE
+            <span class="plaque-arrow">↓</span>
+          </div>
+          <div class="chrome-bezel">
+            <div class="steel-recess">
+              <div class="steel-feed-slot"></div>
+              <canvas id="stripCanvas" width="380" height="1520"></canvas>
+              <div class="steel-catch-lip"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="landing-credit strip-credit">
+        Made by:
+        <a
+          href="https://www.instagram.com/createdby_nikkii/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >createdby_nikkii</a>
+      </footer>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
