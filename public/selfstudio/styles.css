@@ -259,10 +259,9 @@ body {
 
 .landing-chute-strip {
   width: 100%;
-  border: 1.5px solid #2b1910;
   border-radius: 1px 1px 2px 2px;
   overflow: hidden;
-  box-shadow: 0 4px 10px rgba(26, 12, 10, 0.45);
+  box-shadow: 0 4px 10px rgba(26, 12, 10, 0.38);
   transform: translateY(-108%);
   animation: emergeFromBoothChute 1.65s cubic-bezier(0.22, 0.85, 0.36, 1) 0.25s forwards;
 }
