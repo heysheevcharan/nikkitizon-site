@@ -4,7 +4,7 @@
 const STRIP_WIDTH = 380;
 const STRIP_HEIGHT = 1520; // 3-shot classic narrow vintage strip
 const PHOTO_COUNT = 3;
-const COUNTDOWN_SECONDS = 3;
+const COUNTDOWN_SECONDS = 5;
 const BETWEEN_SHOT_DELAY_MS = 850;
 
 const TEMPLATES = {
