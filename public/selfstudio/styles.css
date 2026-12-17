@@ -658,8 +658,15 @@ body {
   gap: 18px;
 }
 
+.chute-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 88px;
+}
+
 .chute-side-note {
-  width: 158px;
+  width: 164px;
   background: #fbf8f0;
   border: 1.5px solid rgba(140, 27, 35, 0.28);
   border-radius: 10px;
@@ -669,6 +676,42 @@ body {
   font-size: 0.96rem;
   line-height: 1.48;
   color: var(--ink-dark);
+}
+
+.take-more-btn {
+  width: 164px;
+  background: #fffcf4;
+  color: var(--velvet-red);
+  border: 2px solid #f3d28a;
+  border-radius: 7px;
+  padding: 11px 14px;
+  font-family: 'The Seasons', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow:
+    0 4px 0 #b89f78,
+    0 0 18px 4px rgba(255, 226, 148, 0.45),
+    0 8px 18px rgba(26, 12, 10, 0.22);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.15s ease;
+}
+
+.take-more-btn:hover {
+  background: #ffffff;
+  border-color: #ffe299;
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #b89f78,
+    0 0 24px 6px rgba(255, 232, 165, 0.65),
+    0 12px 22px rgba(26, 12, 10, 0.26);
+}
+
+.take-more-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #b89f78,
+    0 4px 10px rgba(26, 12, 10, 0.2);
 }
 
 .chute-side-note a {

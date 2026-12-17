@@ -50,6 +50,7 @@ const enterBoothBtn = document.getElementById('enterBoothBtn');
 const backToBoothBtn = document.getElementById('backToBoothBtn');
 const toStripBtn = document.getElementById('toStripBtn');
 const backToCaptureBtn = document.getElementById('backToCaptureBtn');
+const takeMoreBtn = document.getElementById('takeMoreBtn');
 
 const video = document.getElementById('video');
 const cameraStatus = document.getElementById('cameraStatus');
@@ -922,6 +923,10 @@ enterBoothBtn.addEventListener('click', enterCapture);
 backToBoothBtn.addEventListener('click', exitToBooth);
 toStripBtn.addEventListener('click', goToStrip);
 backToCaptureBtn.addEventListener('click', enterCapture);
+takeMoreBtn.addEventListener('click', () => {
+  resetBooth();
+  exitToBooth();
+});
 
 // Boot
 renderStrip();
