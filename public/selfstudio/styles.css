@@ -244,15 +244,53 @@ body {
   user-select: none;
 }
 
-/* START button centered inside doorway without touching wooden edges */
+/* Animated photo strip emerging from the landing booth chute */
+.landing-chute-mask {
+  position: absolute;
+  left: 28.5%;
+  top: 70%;
+  transform: translateX(-50%);
+  width: 8.6%;
+  height: 24%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.landing-chute-strip {
+  width: 100%;
+  border: 1.5px solid #2b1910;
+  border-radius: 1px 1px 2px 2px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(26, 12, 10, 0.45);
+  transform: translateY(-108%);
+  animation: emergeFromBoothChute 1.65s cubic-bezier(0.22, 0.85, 0.36, 1) 0.25s forwards;
+}
+
+.chute-strip-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes emergeFromBoothChute {
+  0% {
+    transform: translateY(-108%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
+/* START button centered inside doorway; lights up once the strip emerges */
 .doorway-start-btn {
   position: absolute;
   left: 57.6%;
   top: 57.3%;
   transform: translate(-50%, -50%);
-  background: #faf5ea;
-  color: var(--velvet-red);
-  border: 2px solid #d5c3a6;
+  background: #ebe3d3;
+  color: #7d1b22;
+  border: 2px solid #c4b092;
   border-radius: 7px;
   padding: 9px 17px;
   font-family: 'DM Sans', sans-serif;
@@ -260,12 +298,58 @@ body {
   font-weight: 800;
   letter-spacing: 0.12em;
   cursor: pointer;
+  opacity: 0.82;
   box-shadow:
-    0 4px 0 #b89f78,
+    0 4px 0 #9f8764,
     0 10px 22px rgba(26, 12, 10, 0.55);
   transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.15s ease;
-  animation: gentleInvite 3.2s ease-in-out infinite;
+  animation:
+    startLightUp 0.7s ease-out 1.85s forwards,
+    startGlowPulse 2.6s ease-in-out 2.55s infinite;
   z-index: 4;
+}
+
+@keyframes startLightUp {
+  0% {
+    opacity: 0.82;
+    background: #ebe3d3;
+    color: #7d1b22;
+    border-color: #c4b092;
+  }
+  100% {
+    opacity: 1;
+    background: #fffcf4;
+    color: var(--velvet-red);
+    border-color: #f3d28a;
+    box-shadow:
+      0 4px 0 #b89f78,
+      0 0 22px 6px rgba(255, 226, 148, 0.72),
+      0 10px 22px rgba(26, 12, 10, 0.55);
+  }
+}
+
+@keyframes startGlowPulse {
+  0%, 100% {
+    background: #fffcf4;
+    border-color: #f3d28a;
+    box-shadow:
+      0 4px 0 #b89f78,
+      0 0 18px 4px rgba(255, 226, 148, 0.58),
+      0 10px 22px rgba(26, 12, 10, 0.55);
+  }
+  50% {
+    background: #ffffff;
+    border-color: #ffe299;
+    box-shadow:
+      0 4px 0 #b89f78,
+      0 0 28px 9px rgba(255, 232, 165, 0.88),
+      0 10px 24px rgba(26, 12, 10, 0.55);
+  }
+}
+
+.credit-sep {
+  margin: 0 6px;
+  opacity: 0.55;
 }
 
 .landing-credit {
@@ -534,7 +618,7 @@ body {
 }
 
 .strip-page-wrap {
-  max-width: 980px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
@@ -562,9 +646,43 @@ body {
 
 .editorial-strip-grid {
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
-  gap: 44px;
+  grid-template-columns: 0.96fr 1.04fr;
+  gap: 34px;
   align-items: center;
+}
+
+.delivery-side-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.chute-side-note {
+  width: 158px;
+  background: #fbf8f0;
+  border: 1.5px solid rgba(140, 27, 35, 0.28);
+  border-radius: 10px;
+  padding: 15px 14px;
+  box-shadow: 0 10px 24px rgba(42, 29, 25, 0.08);
+  font-family: 'The Seasons', Georgia, serif;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  color: var(--ink-dark);
+}
+
+.chute-side-note a {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--velvet-red);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(140, 27, 35, 0.35);
+}
+
+.chute-side-note a:hover {
+  color: var(--velvet-red-hover);
+  border-bottom-color: var(--velvet-red-hover);
 }
 
 .editorial-controls-col {
@@ -1351,7 +1469,8 @@ body {
     grid-template-columns: 1fr;
   }
 
-  .capture-stage {
+  .capture-stage,
+  .delivery-side-group {
     flex-direction: column;
     align-items: center;
   }
