@@ -4,7 +4,7 @@
 const STRIP_WIDTH = 380;
 const STRIP_HEIGHT = 1520; // 3-shot classic narrow vintage strip
 const PHOTO_COUNT = 3;
-const COUNTDOWN_SECONDS = 5;
+const COUNTDOWN_SECONDS = 3;
 const BETWEEN_SHOT_DELAY_MS = 850;
 
 const TEMPLATES = {
@@ -847,38 +847,84 @@ soundToggleBtn.addEventListener('click', () => {
   soundToggleBtn.querySelector('.btn-label').textContent = state.soundEnabled ? 'Sound On' : 'Muted';
 });
 
+function canvasToFileSync(canvas, filename) {
+  const dataUrl = canvas.toDataURL('image/png');
+  const [header, base64] = dataUrl.split(',');
+  const mime = header.match(/:(.*?);/)[1];
+  const bin = atob(base64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return new File([bytes], filename, { type: mime });
+}
+
+function tryMobileShareSave(files, title, fallbackFn) {
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+  const canShareFiles =
+    isTouchDevice &&
+    typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files });
+
+  if (canShareFiles) {
+    navigator.share({ files, title }).catch((err) => {
+      if (err && err.name !== 'AbortError') fallbackFn();
+    });
+    return;
+  }
+  fallbackFn();
+}
+
 downloadBtn.addEventListener('click', () => {
   if (state.capturedFrames.length < PHOTO_COUNT) return;
   const dateTag = new Date().toISOString().slice(0, 10);
-  const link = document.createElement('a');
-  link.download = `self-studio-strip-${dateTag}.png`;
-  link.href = stripCanvas.toDataURL('image/png');
-  link.click();
+  const fallback = () => {
+    const link = document.createElement('a');
+    link.download = `self-studio-strip-${dateTag}.png`;
+    link.href = stripCanvas.toDataURL('image/png');
+    link.click();
+  };
+  const file = canvasToFileSync(stripCanvas, `self-studio-strip-${dateTag}.png`);
+  tryMobileShareSave([file], 'Self Studio Photo Strip', fallback);
 });
 
 downloadPhotosBtn.addEventListener('click', async () => {
   if (state.capturedFrames.length < PHOTO_COUNT) return;
   const dateTag = new Date().toISOString().slice(0, 10);
-
-  for (let i = 0; i < state.capturedFrames.length; i++) {
-    const out = renderFilteredPhotoCanvas(state.capturedFrames[i]);
-    const link = document.createElement('a');
-    link.download = `self-studio-pose-${i + 1}-${dateTag}.png`;
-    link.href = out.toDataURL('image/png');
-    link.click();
-    await sleep(180);
-  }
+  const fallback = async () => {
+    for (let i = 0; i < state.capturedFrames.length; i++) {
+      const out = renderFilteredPhotoCanvas(state.capturedFrames[i]);
+      const link = document.createElement('a');
+      link.download = `self-studio-pose-${i + 1}-${dateTag}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      await sleep(180);
+    }
+  };
+  const files = state.capturedFrames.map((frame, i) =>
+    canvasToFileSync(renderFilteredPhotoCanvas(frame), `self-studio-pose-${i + 1}-${dateTag}.png`)
+  );
+  tryMobileShareSave(files, 'Self Studio Photos', fallback);
 });
 
 downloadVideoBtn.addEventListener('click', () => {
   if (!state.recordedVideoBlob) return;
   const dateTag = new Date().toISOString().slice(0, 10);
-  const url = URL.createObjectURL(state.recordedVideoBlob);
-  const link = document.createElement('a');
-  link.download = `self-studio-video-${dateTag}.${state.recordedVideoExt}`;
-  link.href = url;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  const fallback = () => {
+    const url = URL.createObjectURL(state.recordedVideoBlob);
+    const link = document.createElement('a');
+    link.download = `self-studio-video-${dateTag}.${state.recordedVideoExt}`;
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+  const file = new File(
+    [state.recordedVideoBlob],
+    `self-studio-video-${dateTag}.${state.recordedVideoExt}`,
+    { type: state.recordedVideoBlob.type || 'video/webm' }
+  );
+  tryMobileShareSave([file], 'Self Studio Video', fallback);
 });
 
 function stopCamera() {
