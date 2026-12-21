@@ -410,29 +410,32 @@ async function runPhotoboothSequence() {
   getAudioContext();
   startSessionRecording();
 
-  for (let shotIndex = 0; shotIndex < PHOTO_COUNT; shotIndex++) {
-    await runCountdownForShot(`Photo ${shotIndex + 1} of ${PHOTO_COUNT}`);
-    const frameCanvas = captureMirroredFrame();
-    const now = performance.now();
-    recordOverlay = {
-      frame: frameCanvas,
-      flashUntil: now + 180,
-      expiresAt: now + 1150,
-    };
-    state.capturedFrames.push(frameCanvas);
-    updateThumbnails();
-    renderStrip();
+  try {
+    for (let shotIndex = 0; shotIndex < PHOTO_COUNT; shotIndex++) {
+      await runCountdownForShot(`Photo ${shotIndex + 1} of ${PHOTO_COUNT}`);
+      const frameCanvas = captureMirroredFrame();
+      const now = performance.now();
+      recordOverlay = {
+        frame: frameCanvas,
+        flashUntil: now + 180,
+        expiresAt: now + 1150,
+      };
+      state.capturedFrames.push(frameCanvas);
+      updateThumbnails();
+      renderStrip();
 
-    if (shotIndex < PHOTO_COUNT - 1) {
-      await sleep(BETWEEN_SHOT_DELAY_MS);
-    } else {
-      // Hold briefly on final 4th pose popup before ending recording
-      await sleep(1250);
+      if (shotIndex < PHOTO_COUNT - 1) {
+        await sleep(BETWEEN_SHOT_DELAY_MS);
+      } else {
+        // Hold briefly on final pose popup before ending recording
+        await sleep(1250);
+      }
     }
+  } finally {
+    state.isCapturing = false;
+    stopSessionRecording();
   }
 
-  state.isCapturing = false;
-  stopSessionRecording();
   startBtn.classList.add('hidden');
   retakeBtn.classList.remove('hidden');
   toStripBtn.classList.remove('hidden');
@@ -619,6 +622,46 @@ function drawRibbonBow(ctx, cx, cy, scale = 1, angle = 0) {
   ctx.fill();
   ctx.stroke();
   ctx.restore();
+}
+
+function applyPixelFilterFallback(canvas, filterType) {
+  const temp = document.createElement('canvas');
+  temp.width = canvas.width;
+  temp.height = canvas.height;
+  const tctx = temp.getContext('2d');
+  tctx.drawImage(canvas, 0, 0);
+  const imgData = tctx.getImageData(0, 0, temp.width, temp.height);
+  const d = imgData.data;
+
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i];
+    const g = d[i + 1];
+    const b = d[i + 2];
+
+    if (filterType === 'bw-silver' || filterType === 'bw-antique') {
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const contrast = filterType === 'bw-antique' ? 1.18 : 1.12;
+      const c = Math.min(255, Math.max(0, (lum - 128) * contrast + 134));
+      const sepiaAmt = filterType === 'bw-antique' ? 0.26 : 0.14;
+      const sr = Math.min(255, c * 1.04);
+      const sg = Math.min(255, c * (1 - sepiaAmt * 0.12));
+      const sb = Math.min(255, c * (1 - sepiaAmt * 0.45));
+      d[i] = sr;
+      d[i + 1] = sg;
+      d[i + 2] = sb;
+    } else {
+      // Soft Kodak: gentle warm glow, bright whites, slightly lifted contrast
+      const nr = Math.min(255, Math.max(0, (r - 128) * 1.12 + 138));
+      const ng = Math.min(255, Math.max(0, (g - 128) * 1.1 + 135));
+      const nb = Math.min(255, Math.max(0, (b - 128) * 1.06 + 126));
+      d[i] = nr;
+      d[i + 1] = ng;
+      d[i + 2] = nb;
+    }
+  }
+
+  tctx.putImageData(imgData, 0, 0);
+  return temp;
 }
 
 function drawPhotoSlot(ctx, idx, slotX, slotY, slotWidth, slotHeight, strokeColor, lineWidth = 2, placeholderBg = 'rgba(0,0,0,0.08)', placeholderTextCol = '#6f5c55') {
@@ -816,9 +859,14 @@ function renderFilteredPhotoCanvas(frame) {
   out.width = frame.width;
   out.height = frame.height;
   const octx = out.getContext('2d');
-  octx.filter = FILTERS[state.filter];
-  octx.drawImage(frame, 0, 0);
-  octx.filter = 'none';
+  if ('filter' in octx) {
+    octx.filter = FILTERS[state.filter];
+    octx.drawImage(frame, 0, 0);
+    octx.filter = 'none';
+  } else {
+    const processed = applyPixelFilterFallback(frame, state.filter);
+    octx.drawImage(processed, 0, 0);
+  }
   return out;
 }
 
