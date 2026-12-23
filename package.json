@@ -7,6 +7,8 @@
   },
   "scripts": {
     "prebuild": "node scripts/fix-mdx-styles.js",
+    "build:botid": "esbuild scripts/selfstudio-botid.js --bundle --minify --format=iife --target=es2020 --outfile=public/selfstudio/botid.js",
+    "test": "node --test",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
@@ -17,6 +19,7 @@
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
     "astro": "^6.2.1",
+    "botid": "^1.5.17",
     "marked": "^18.0.3"
   }
 }

@@ -1,8 +1,38 @@
 import crypto from 'node:crypto';
+import { checkBotId } from 'botid/server';
+import { isMemoriesZip } from './_memories-zip.js';
 
 const COMPOSIO_BASE = 'https://backend.composio.dev/api';
 const MAX_ZIP_BYTES = 4.4 * 1024 * 1024;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// one plain address only: no lists, display names or quoting
+const EMAIL_RE = /^[A-Za-z0-9._%+'-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,24}$/;
+
+// the browser always sends Origin on a POST; it has to be this same site
+function isSameSite(req) {
+  try {
+    return new URL(req.headers.origin).host === req.headers.host;
+  } catch {
+    return false;
+  }
+}
+
+// 5 emails per visitor every 10 minutes. Counted in this server instance's memory, so it resets
+// when Vercel starts a new one; a Vercel Firewall rate limit on this path is the firm limit.
+const SEND_LIMIT = 5;
+const SEND_WINDOW_MS = 10 * 60 * 1000;
+const recentSends = new Map();
+
+function overSendLimit(req) {
+  const now = Date.now();
+  for (const [ip, times] of recentSends) {
+    if (now - times.at(-1) > SEND_WINDOW_MS) recentSends.delete(ip);
+  }
+  const ip = String(req.headers['x-real-ip'] || 'unknown'); // set by Vercel, visitors can't fake it
+  const times = (recentSends.get(ip) || []).filter((t) => now - t < SEND_WINDOW_MS);
+  if (times.length >= SEND_LIMIT) return true;
+  recentSends.set(ip, [...times, now]);
+  return false;
+}
 
 async function readRawBody(req) {
   if (Buffer.isBuffer(req.body)) return req.body;
@@ -102,18 +132,34 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Email service is not configured yet (missing COMPOSIO_API_KEY).' });
   }
 
+  if (!isSameSite(req)) {
+    return res.status(403).json({ error: 'Please send from the Self Studio page.' });
+  }
+
   const recipientEmail = String(req.headers['x-recipient-email'] || '').trim();
   if (!EMAIL_RE.test(recipientEmail)) {
     return res.status(400).json({ error: 'Please provide a valid email address.' });
   }
 
   try {
+    const { isBot } = await checkBotId();
+    if (isBot) {
+      return res.status(403).json({ error: "We couldn't verify your browser. Please refresh the page and try again." });
+    }
+
     const zipBuffer = await readRawBody(req);
     if (!zipBuffer.length) {
       return res.status(400).json({ error: 'Empty zip payload.' });
     }
-    if (zipBuffer.length < 4 || zipBuffer[0] !== 0x50 || zipBuffer[1] !== 0x4b) {
-      return res.status(400).json({ error: 'Invalid zip file.' });
+    if (zipBuffer.length > MAX_ZIP_BYTES) {
+      return res.status(413).json({ error: 'Memories file is too large to email.' });
+    }
+    if (!isMemoriesZip(zipBuffer)) {
+      return res.status(400).json({ error: 'Only Self Studio photos and videos can be emailed.' });
+    }
+
+    if (overSendLimit(req)) {
+      return res.status(429).json({ error: 'Too many emails sent. Please wait 10 minutes and try again.' });
     }
 
     const dateTag = new Date().toISOString().slice(0, 10);
@@ -161,12 +207,13 @@ export default async function handler(req, res) {
     const execData = await execRes.json().catch(() => ({}));
     if (!execRes.ok || execData?.successful === false) {
       const msg = execData?.error || execData?.message || `Composio Gmail error (${execRes.status})`;
-      return res.status(502).json({ error: msg });
+      console.error('send-strip Composio error:', msg);
+      return res.status(502).json({ error: 'Could not send email right now.' });
     }
 
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('send-strip error:', err);
-    return res.status(500).json({ error: err.message || 'Failed to send email.' });
+    return res.status(500).json({ error: 'Could not send email right now.' });
   }
 }

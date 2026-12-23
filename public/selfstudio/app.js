@@ -1075,6 +1075,9 @@ async function handleSendEmail() {
     });
 
     const data = await res.json().catch(() => ({}));
+    if (res.status === 429) {
+      throw new Error('Too many emails sent. Please wait 10 minutes and try again.');
+    }
     if (!res.ok) {
       throw new Error(data.error || 'Could not send email right now.');
     }
