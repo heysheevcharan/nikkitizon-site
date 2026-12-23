@@ -4,7 +4,7 @@
 const STRIP_WIDTH = 380;
 const STRIP_HEIGHT = 1520; // 3-shot classic narrow vintage strip
 const PHOTO_COUNT = 3;
-const COUNTDOWN_SECONDS = 3;
+const COUNTDOWN_SECONDS = 5;
 const BETWEEN_SHOT_DELAY_MS = 850;
 
 const TEMPLATES = {
@@ -70,6 +70,9 @@ const retakeBtn = document.getElementById('retakeBtn');
 const downloadBtn = document.getElementById('downloadBtn');
 const downloadPhotosBtn = document.getElementById('downloadPhotosBtn');
 const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+const emailInput = document.getElementById('emailInput');
+const sendEmailBtn = document.getElementById('sendEmailBtn');
+const emailStatus = document.getElementById('emailStatus');
 const soundToggleBtn = document.getElementById('soundToggleBtn');
 const soundIcon = document.getElementById('soundIcon');
 
@@ -364,7 +367,14 @@ function startSessionRecording() {
     const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
     state.recordedVideoExt = mimeType.includes('mp4') ? 'mp4' : 'webm';
     recordedChunks = [];
-    mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    try {
+      const opts = mimeType
+        ? { mimeType, videoBitsPerSecond: 650_000 }
+        : { videoBitsPerSecond: 650_000 };
+      mediaRecorder = new MediaRecorder(stream, opts);
+    } catch {
+      mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    }
     mediaRecorder.ondataavailable = (e) => {
       if (e.data && e.data.size > 0) recordedChunks.push(e.data);
     };
@@ -406,41 +416,41 @@ async function runPhotoboothSequence() {
   downloadBtn.disabled = true;
   downloadPhotosBtn.disabled = true;
   downloadVideoBtn.disabled = true;
+  sendEmailBtn.disabled = true;
+  emailStatus.classList.add('hidden');
 
   getAudioContext();
   startSessionRecording();
 
-  try {
-    for (let shotIndex = 0; shotIndex < PHOTO_COUNT; shotIndex++) {
-      await runCountdownForShot(`Photo ${shotIndex + 1} of ${PHOTO_COUNT}`);
-      const frameCanvas = captureMirroredFrame();
-      const now = performance.now();
-      recordOverlay = {
-        frame: frameCanvas,
-        flashUntil: now + 180,
-        expiresAt: now + 1150,
-      };
-      state.capturedFrames.push(frameCanvas);
-      updateThumbnails();
-      renderStrip();
+  for (let shotIndex = 0; shotIndex < PHOTO_COUNT; shotIndex++) {
+    await runCountdownForShot(`Photo ${shotIndex + 1} of ${PHOTO_COUNT}`);
+    const frameCanvas = captureMirroredFrame();
+    const now = performance.now();
+    recordOverlay = {
+      frame: frameCanvas,
+      flashUntil: now + 180,
+      expiresAt: now + 1150,
+    };
+    state.capturedFrames.push(frameCanvas);
+    updateThumbnails();
+    renderStrip();
 
-      if (shotIndex < PHOTO_COUNT - 1) {
-        await sleep(BETWEEN_SHOT_DELAY_MS);
-      } else {
-        // Hold briefly on final pose popup before ending recording
-        await sleep(1250);
-      }
+    if (shotIndex < PHOTO_COUNT - 1) {
+      await sleep(BETWEEN_SHOT_DELAY_MS);
+    } else {
+      // Hold briefly on final 4th pose popup before ending recording
+      await sleep(1250);
     }
-  } finally {
-    state.isCapturing = false;
-    stopSessionRecording();
   }
 
+  state.isCapturing = false;
+  stopSessionRecording();
   startBtn.classList.add('hidden');
   retakeBtn.classList.remove('hidden');
   toStripBtn.classList.remove('hidden');
   downloadBtn.disabled = false;
   downloadPhotosBtn.disabled = false;
+  sendEmailBtn.disabled = false;
 }
 
 async function retakeSingleShot(idx) {
@@ -473,6 +483,8 @@ function resetBooth() {
   downloadBtn.disabled = true;
   downloadPhotosBtn.disabled = true;
   downloadVideoBtn.disabled = true;
+  sendEmailBtn.disabled = true;
+  emailStatus.classList.add('hidden');
 }
 
 // ============================================================================
@@ -622,46 +634,6 @@ function drawRibbonBow(ctx, cx, cy, scale = 1, angle = 0) {
   ctx.fill();
   ctx.stroke();
   ctx.restore();
-}
-
-function applyPixelFilterFallback(canvas, filterType) {
-  const temp = document.createElement('canvas');
-  temp.width = canvas.width;
-  temp.height = canvas.height;
-  const tctx = temp.getContext('2d');
-  tctx.drawImage(canvas, 0, 0);
-  const imgData = tctx.getImageData(0, 0, temp.width, temp.height);
-  const d = imgData.data;
-
-  for (let i = 0; i < d.length; i += 4) {
-    const r = d[i];
-    const g = d[i + 1];
-    const b = d[i + 2];
-
-    if (filterType === 'bw-silver' || filterType === 'bw-antique') {
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      const contrast = filterType === 'bw-antique' ? 1.18 : 1.12;
-      const c = Math.min(255, Math.max(0, (lum - 128) * contrast + 134));
-      const sepiaAmt = filterType === 'bw-antique' ? 0.26 : 0.14;
-      const sr = Math.min(255, c * 1.04);
-      const sg = Math.min(255, c * (1 - sepiaAmt * 0.12));
-      const sb = Math.min(255, c * (1 - sepiaAmt * 0.45));
-      d[i] = sr;
-      d[i + 1] = sg;
-      d[i + 2] = sb;
-    } else {
-      // Soft Kodak: gentle warm glow, bright whites, slightly lifted contrast
-      const nr = Math.min(255, Math.max(0, (r - 128) * 1.12 + 138));
-      const ng = Math.min(255, Math.max(0, (g - 128) * 1.1 + 135));
-      const nb = Math.min(255, Math.max(0, (b - 128) * 1.06 + 126));
-      d[i] = nr;
-      d[i + 1] = ng;
-      d[i + 2] = nb;
-    }
-  }
-
-  tctx.putImageData(imgData, 0, 0);
-  return temp;
 }
 
 function drawPhotoSlot(ctx, idx, slotX, slotY, slotWidth, slotHeight, strokeColor, lineWidth = 2, placeholderBg = 'rgba(0,0,0,0.08)', placeholderTextCol = '#6f5c55') {
@@ -859,14 +831,9 @@ function renderFilteredPhotoCanvas(frame) {
   out.width = frame.width;
   out.height = frame.height;
   const octx = out.getContext('2d');
-  if ('filter' in octx) {
-    octx.filter = FILTERS[state.filter];
-    octx.drawImage(frame, 0, 0);
-    octx.filter = 'none';
-  } else {
-    const processed = applyPixelFilterFallback(frame, state.filter);
-    octx.drawImage(processed, 0, 0);
-  }
+  octx.filter = FILTERS[state.filter];
+  octx.drawImage(frame, 0, 0);
+  octx.filter = 'none';
   return out;
 }
 
@@ -895,84 +862,238 @@ soundToggleBtn.addEventListener('click', () => {
   soundToggleBtn.querySelector('.btn-label').textContent = state.soundEnabled ? 'Sound On' : 'Muted';
 });
 
-function canvasToFileSync(canvas, filename) {
-  const dataUrl = canvas.toDataURL('image/png');
-  const [header, base64] = dataUrl.split(',');
-  const mime = header.match(/:(.*?);/)[1];
-  const bin = atob(base64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) {
-    bytes[i] = bin.charCodeAt(i);
-  }
-  return new File([bytes], filename, { type: mime });
-}
-
-function tryMobileShareSave(files, title, fallbackFn) {
-  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
-  const canShareFiles =
-    isTouchDevice &&
-    typeof navigator.share === 'function' &&
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ files });
-
-  if (canShareFiles) {
-    navigator.share({ files, title }).catch((err) => {
-      if (err && err.name !== 'AbortError') fallbackFn();
-    });
-    return;
-  }
-  fallbackFn();
-}
-
 downloadBtn.addEventListener('click', () => {
   if (state.capturedFrames.length < PHOTO_COUNT) return;
   const dateTag = new Date().toISOString().slice(0, 10);
-  const fallback = () => {
-    const link = document.createElement('a');
-    link.download = `self-studio-strip-${dateTag}.png`;
-    link.href = stripCanvas.toDataURL('image/png');
-    link.click();
-  };
-  const file = canvasToFileSync(stripCanvas, `self-studio-strip-${dateTag}.png`);
-  tryMobileShareSave([file], 'Self Studio Photo Strip', fallback);
+  const link = document.createElement('a');
+  link.download = `self-studio-strip-${dateTag}.png`;
+  link.href = stripCanvas.toDataURL('image/png');
+  link.click();
 });
 
 downloadPhotosBtn.addEventListener('click', async () => {
   if (state.capturedFrames.length < PHOTO_COUNT) return;
   const dateTag = new Date().toISOString().slice(0, 10);
-  const fallback = async () => {
-    for (let i = 0; i < state.capturedFrames.length; i++) {
-      const out = renderFilteredPhotoCanvas(state.capturedFrames[i]);
-      const link = document.createElement('a');
-      link.download = `self-studio-pose-${i + 1}-${dateTag}.png`;
-      link.href = out.toDataURL('image/png');
-      link.click();
-      await sleep(180);
-    }
-  };
-  const files = state.capturedFrames.map((frame, i) =>
-    canvasToFileSync(renderFilteredPhotoCanvas(frame), `self-studio-pose-${i + 1}-${dateTag}.png`)
-  );
-  tryMobileShareSave(files, 'Self Studio Photos', fallback);
+
+  for (let i = 0; i < state.capturedFrames.length; i++) {
+    const out = renderFilteredPhotoCanvas(state.capturedFrames[i]);
+    const link = document.createElement('a');
+    link.download = `self-studio-pose-${i + 1}-${dateTag}.png`;
+    link.href = out.toDataURL('image/png');
+    link.click();
+    await sleep(180);
+  }
 });
 
 downloadVideoBtn.addEventListener('click', () => {
   if (!state.recordedVideoBlob) return;
   const dateTag = new Date().toISOString().slice(0, 10);
-  const fallback = () => {
-    const url = URL.createObjectURL(state.recordedVideoBlob);
-    const link = document.createElement('a');
-    link.download = `self-studio-video-${dateTag}.${state.recordedVideoExt}`;
-    link.href = url;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  };
-  const file = new File(
-    [state.recordedVideoBlob],
-    `self-studio-video-${dateTag}.${state.recordedVideoExt}`,
-    { type: state.recordedVideoBlob.type || 'video/webm' }
-  );
-  tryMobileShareSave([file], 'Self Studio Video', fallback);
+  const url = URL.createObjectURL(state.recordedVideoBlob);
+  const link = document.createElement('a');
+  link.download = `self-studio-video-${dateTag}.${state.recordedVideoExt}`;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+});
+
+// ============================================================================
+// Compact Client-Side ZIP Builder & Email Delivery (Composio Gmail)
+// ============================================================================
+const MAX_EMAIL_ZIP_BYTES = 4.3 * 1024 * 1024; // Stay safely under Vercel's 4.5 MB limit
+
+function canvasToBlob(canvas, type = 'image/png', quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Failed to encode image'))),
+      type,
+      quality
+    );
+  });
+}
+
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function buildZipBlob(entries) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const { name, data } of entries) {
+    const nameBytes = encoder.encode(name);
+    const fileCrc = crc32(data);
+
+    const local = new ArrayBuffer(30 + nameBytes.length);
+    const lv = new DataView(local);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8 filename
+    lv.setUint16(8, 0, true); // STORE (no compression needed for PNG/JPG/MP4/WebM)
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, fileCrc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    new Uint8Array(local, 30).set(nameBytes);
+
+    localParts.push(local, data);
+
+    const central = new ArrayBuffer(46 + nameBytes.length);
+    const cv = new DataView(central);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, fileCrc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    new Uint8Array(central, 46).set(nameBytes);
+
+    centralParts.push(central);
+    offset += 30 + nameBytes.length + data.length;
+  }
+
+  const centralSize = centralParts.reduce((sum, part) => sum + part.byteLength, 0);
+  const eocd = new ArrayBuffer(22);
+  const ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+}
+
+async function buildMemoriesZip({ includePhotos = true, includeVideo = true } = {}) {
+  const dateTag = new Date().toISOString().slice(0, 10);
+  const entries = [];
+
+  const stripBlob = await canvasToBlob(stripCanvas, 'image/png');
+  entries.push({
+    name: `self-studio-strip-${dateTag}.png`,
+    data: new Uint8Array(await stripBlob.arrayBuffer()),
+  });
+
+  if (includePhotos) {
+    for (let i = 0; i < state.capturedFrames.length; i++) {
+      const out = renderFilteredPhotoCanvas(state.capturedFrames[i]);
+      const photoBlob = await canvasToBlob(out, 'image/jpeg', 0.9);
+      entries.push({
+        name: `self-studio-pose-${i + 1}-${dateTag}.jpg`,
+        data: new Uint8Array(await photoBlob.arrayBuffer()),
+      });
+    }
+  }
+
+  if (includeVideo && state.recordedVideoBlob) {
+    entries.push({
+      name: `self-studio-video-${dateTag}.${state.recordedVideoExt}`,
+      data: new Uint8Array(await state.recordedVideoBlob.arrayBuffer()),
+    });
+  }
+
+  return buildZipBlob(entries);
+}
+
+function setEmailStatus(message, tone = '') {
+  emailStatus.textContent = message;
+  emailStatus.classList.remove('hidden', 'is-success', 'is-error');
+  if (tone) emailStatus.classList.add(tone);
+}
+
+async function handleSendEmail() {
+  if (state.capturedFrames.length < PHOTO_COUNT) return;
+  const email = emailInput.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setEmailStatus('Please enter a valid email address.', 'is-error');
+    emailInput.focus();
+    return;
+  }
+
+  sendEmailBtn.disabled = true;
+  sendEmailBtn.textContent = 'Sending…';
+  setEmailStatus('Packaging your strip, photos & video…');
+
+  try {
+    let noteSuffix = '';
+    let zipBlob = await buildMemoriesZip({ includePhotos: true, includeVideo: true });
+
+    if (zipBlob.size > MAX_EMAIL_ZIP_BYTES) {
+      zipBlob = await buildMemoriesZip({ includePhotos: true, includeVideo: false });
+      noteSuffix = ' (video omitted to fit email size limit)';
+    }
+    if (zipBlob.size > MAX_EMAIL_ZIP_BYTES) {
+      zipBlob = await buildMemoriesZip({ includePhotos: false, includeVideo: false });
+      noteSuffix = ' (strip only to fit email size limit)';
+    }
+    if (zipBlob.size > MAX_EMAIL_ZIP_BYTES) {
+      throw new Error('Memories file is too large to email.');
+    }
+
+    setEmailStatus('Sending to your inbox…');
+    const res = await fetch('/api/send-strip', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/zip',
+        'X-Recipient-Email': email,
+      },
+      body: zipBlob,
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Could not send email right now.');
+    }
+
+    setEmailStatus(`Sent to ${email}! Check your inbox${noteSuffix}.`, 'is-success');
+  } catch (err) {
+    setEmailStatus(err.message || 'Could not send email right now.', 'is-error');
+  } finally {
+    sendEmailBtn.disabled = state.capturedFrames.length < PHOTO_COUNT;
+    sendEmailBtn.textContent = 'Send';
+  }
+}
+
+sendEmailBtn.addEventListener('click', handleSendEmail);
+emailInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    handleSendEmail();
+  }
 });
 
 function stopCamera() {

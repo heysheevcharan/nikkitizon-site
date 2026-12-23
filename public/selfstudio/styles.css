@@ -86,7 +86,6 @@ body {
    ============================================================================ */
 .landing-view {
   min-height: 100vh;
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -260,10 +259,9 @@ body {
 
 .landing-chute-strip {
   width: 100%;
-  border: 1.5px solid #2b1910;
   border-radius: 1px 1px 2px 2px;
   overflow: hidden;
-  box-shadow: 0 4px 10px rgba(26, 12, 10, 0.45);
+  box-shadow: 0 4px 10px rgba(26, 12, 10, 0.38);
   transform: translateY(-108%);
   animation: emergeFromBoothChute 1.65s cubic-bezier(0.22, 0.85, 0.36, 1) 0.25s forwards;
 }
@@ -414,7 +412,6 @@ body {
    ============================================================================ */
 .capture-view {
   min-height: 100vh;
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -614,7 +611,6 @@ body {
    ============================================================================ */
 .app-shell {
   min-height: 100vh;
-  min-height: 100dvh;
   padding: 72px 72px 76px;
   position: relative;
   z-index: 3;
@@ -844,6 +840,39 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 9px;
+}
+
+.email-send-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.email-input {
+  flex: 1;
+  min-width: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+}
+
+.email-send-btn {
+  flex-shrink: 0;
+  padding: 9px 18px;
+}
+
+.email-status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.email-status.is-success {
+  color: #19472a;
+}
+
+.email-status.is-error {
+  color: var(--velvet-red);
 }
 
 .export-btn {
@@ -1508,169 +1537,16 @@ body {
   border: 1px solid var(--border-subtle);
 }
 
-@media (hover: none) {
-  .thumb-slot.filled .thumb-retake-btn {
-    opacity: 1;
-  }
-}
-
-/* Responsive Adjustments: iPad / Tablet (<= 900px) */
-@media (max-width: 900px) {
-  .landing-view,
-  .capture-view,
-  .app-shell {
-    padding: 58px 46px 62px;
-  }
-
-  .left-lights,
-  .right-lights {
-    width: 44px;
-  }
-
-  .top-lights,
-  .bottom-lights {
-    height: 54px;
-  }
-
-  .mistletoe {
-    width: 46px;
-    height: 46px;
-  }
-
+/* Responsive Adjustments */
+@media (max-width: 880px) {
   .editorial-strip-grid,
   .studio-layout {
     grid-template-columns: 1fr;
-    gap: 28px;
   }
 
-  .capture-stage {
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .capture-note-card {
-    width: 100%;
-    max-width: 340px;
-    text-align: center;
-    padding: 12px 14px;
-  }
-
-  .capture-progress {
-    width: 100%;
-    max-width: 340px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-
+  .capture-stage,
   .delivery-side-group {
     flex-direction: column;
     align-items: center;
-    gap: 20px;
-  }
-
-  .chute-right-col {
-    gap: 20px;
-  }
-}
-
-/* Responsive Adjustments: Mobile Phones (<= 600px) */
-@media (max-width: 600px) {
-  .landing-view,
-  .capture-view,
-  .app-shell {
-    padding: 52px 18px 56px;
-  }
-
-  /* Keep top & bottom lights on narrow phones so side lights don't crowd content */
-  .left-lights,
-  .right-lights {
-    display: none;
-  }
-
-  .top-lights,
-  .bottom-lights {
-    height: 46px;
-  }
-
-  .mistletoe {
-    width: 36px;
-    height: 36px;
-  }
-
-  .landing-heading {
-    font-size: 2.5rem;
-  }
-
-  .landing-subheading {
-    font-size: 1rem;
-  }
-
-  .booth-illustration {
-    height: auto;
-    width: min(86vw, 350px);
-  }
-
-  .doorway-start-btn {
-    padding: 7px 13px;
-    font-size: 0.76rem;
-  }
-
-  .capture-header {
-    grid-template-columns: auto 1fr auto;
-    gap: 6px;
-  }
-
-  .capture-heading {
-    font-size: 1.55rem;
-  }
-
-  .vintage-pill-btn {
-    padding: 6px 10px;
-    font-size: 0.75rem;
-  }
-
-  .camera-frame {
-    height: auto;
-    width: min(82vw, 310px);
-  }
-
-  .pill-btn,
-  .choice-btn {
-    font-size: 0.76rem;
-    padding: 9px 6px;
-  }
-
-  .strip-top-bar {
-    gap: 8px;
-  }
-
-  .studio-title {
-    font-size: 1.3rem;
-  }
-
-  .dimensions-tag {
-    display: none;
-  }
-
-  .customize-heading {
-    font-size: 1.9rem;
-  }
-
-  .realistic-booth-wall {
-    padding: 16px 20px 20px;
-  }
-
-  .chute-side-note,
-  .take-more-btn {
-    width: 100%;
-    max-width: 280px;
-    text-align: center;
-  }
-
-  .landing-credit {
-    font-size: 0.82rem;
-    text-align: center;
   }
 }
